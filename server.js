@@ -24,12 +24,14 @@ let usuarios = [
 let clientes = [];
 
 let ofertas = [
-    { id: 1, badge: '🔥 Más vendido',      imagen: '💧', titulo: 'Pack Cambio de Aceite',    descripcion: 'Aceite sintético 5W-30 + filtro de aceite + revisión de 15 puntos. Para cualquier vehículo.', precio_antiguo: 'S/ 140', precio_nuevo: 'S/ 89',  creado_en: new Date().toISOString() },
-    { id: 2, badge: '⚡ Solo esta semana',  imagen: '🛞', titulo: '2 Neumáticos + Balanceo',  descripcion: 'Bridgestone Ecopia 185/65R15. Instalación y balanceo incluidos.',                             precio_antiguo: 'S/ 560', precio_nuevo: 'S/ 440', creado_en: new Date().toISOString() },
-    { id: 3, badge: '🌟 Pack completo',     imagen: '🔧', titulo: 'Mantenimiento Total',       descripcion: 'Aceite + filtros + frenos + alineación + diagnóstico. El servicio más completo.',             precio_antiguo: 'S/ 380', precio_nuevo: 'S/ 199', creado_en: new Date().toISOString() },
-    { id: 4, badge: '❄️ Verano 2025',       imagen: '❄️', titulo: 'Recarga A/C Completa',     descripcion: 'Gas refrigerante R-134a + limpieza del sistema + revisión de compresor. Frío garantizado.',  precio_antiguo: 'S/ 220', precio_nuevo: 'S/ 150', creado_en: new Date().toISOString() },
-    { id: 5, badge: '🛑 Seguridad primero', imagen: '🛑', titulo: 'Kit de Frenos Completo',   descripcion: 'Pastillas delanteras + traseras + líquido DOT4 + purga del sistema.',                        precio_antiguo: 'S/ 280', precio_nuevo: 'S/ 199', creado_en: new Date().toISOString() },
-    { id: 6, badge: '✨ Lunes y Martes',    imagen: '✨', titulo: 'Detailing Premium',         descripcion: 'Lavado completo + encerado + tratamiento de tapicería + pulido de faros.',                    precio_antiguo: 'S/ 200', precio_nuevo: 'S/ 120', creado_en: new Date().toISOString() },
+    { id: 1, badge: '🔥 Más vendido',      imagen: 'assets/oferta-1.png', titulo: 'Pack Cambio de Aceite',    descripcion: 'Aceite sintético 5W-30 + filtro de aceite + revisión de 15 puntos. Para cualquier vehículo.', precio_antiguo: 'S/ 140', precio_nuevo: 'S/ 89',  creado_en: new Date().toISOString() },
+    { id: 2, badge: '⚡ Solo esta semana',  imagen: 'assets/oferta-2.png', titulo: '2 Neumáticos + Balanceo',  descripcion: 'Bridgestone Ecopia 185/65R15. Instalación y balanceo incluidos.',                             precio_antiguo: 'S/ 560', precio_nuevo: 'S/ 440', creado_en: new Date().toISOString() },
+    { id: 3, badge: '🌟 Pack completo',     imagen: 'assets/oferta-3.png', titulo: 'Mantenimiento Total',       descripcion: 'Aceite + filtros + frenos + alineación + diagnóstico. El servicio más completo.',             precio_antiguo: 'S/ 380', precio_nuevo: 'S/ 199', creado_en: new Date().toISOString() },
+    { id: 4, badge: '❄️ Verano 2025',       imagen: 'assets/oferta-4.png', titulo: 'Recarga A/C Completa',     descripcion: 'Gas refrigerante R-134a + limpieza del sistema + revisión de compresor. Frío garantizado.',  precio_antiguo: 'S/ 220', precio_nuevo: 'S/ 150', creado_en: new Date().toISOString() },
+    { id: 5, badge: '🛑 Seguridad primero', imagen: 'assets/oferta-5.png', titulo: 'Kit de Frenos Completo',   descripcion: 'Pastillas delanteras + traseras + líquido DOT4 + purga del sistema.',                        precio_antiguo: 'S/ 280', precio_nuevo: 'S/ 199', creado_en: new Date().toISOString() },
+    { id: 6, badge: '✨ Lunes y Martes',    imagen: 'assets/oferta-6.png', titulo: 'Detailing Premium',         descripcion: 'Lavado completo + encerado + tratamiento de tapicería + pulido de faros.',                    precio_antiguo: 'S/ 200', precio_nuevo: 'S/ 120', creado_en: new Date().toISOString() },
+    { id: 7, badge: '🔋 Oferta especial',   imagen: 'assets/oferta-7.png', titulo: 'Revisión Eléctrica',        descripcion: 'Diagnóstico del sistema eléctrico, prueba de batería, alternador y motor de arranque.',      precio_antiguo: 'S/ 120', precio_nuevo: 'S/ 70',  creado_en: new Date().toISOString() },
+    { id: 8, badge: '🎯 Combo popular',     imagen: 'assets/oferta-8.png', titulo: 'Alineación + Balanceo',     descripcion: 'Alineación computarizada de 4 ruedas + balanceo de 4 neumáticos. Mejor manejo garantizado.',  precio_antiguo: 'S/ 100', precio_nuevo: 'S/ 65',  creado_en: new Date().toISOString() },
 ];
 
 let catalogo = [];
@@ -39,7 +41,7 @@ const sessions = {};
 let nextId = {
     usuarios: 2,
     clientes: 1,
-    ofertas: 7,
+    ofertas: 9,
     catalogo: 1,
 };
 

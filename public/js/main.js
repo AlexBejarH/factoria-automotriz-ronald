@@ -13,23 +13,67 @@ function abrirWhatsAppConsulta(detalle) {
 const ofertasTrack = document.getElementById('ofertasTrack');
 const ofertasNav = document.getElementById('ofertasNav');
 
+// ====== OFERTAS CAROUSEL (scroll JS) ======
+let isOfertasPaused = false;
+let ofertasScrollInterval = null;
+let ofertasContainer = null;
+
+function iniciarScrollOfertas() {
+  clearInterval(ofertasScrollInterval);
+  ofertasScrollInterval = setInterval(() => {
+    if (!isOfertasPaused && ofertasContainer) {
+      ofertasContainer.scrollLeft += 1;
+      // Bucle infinito: reset a la mitad (clones)
+      if (ofertasContainer.scrollLeft >= ofertasContainer.scrollWidth / 2) {
+        ofertasContainer.scrollLeft = 0;
+      }
+    }
+  }, 20);
+}
+
+// ====== STATS COUNTER ANIMATION ======
+const statsNums = document.querySelectorAll('.stat-num[data-target]');
+if (statsNums.length > 0) {
+  const statsObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseInt(el.dataset.target);
+        const prefix = el.dataset.prefix || '';
+        const suffix = el.dataset.suffix || '';
+        const duration = 1800;
+        const step = target / (duration / 16);
+        let current = 0;
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) { current = target; clearInterval(timer); }
+          const display = Math.floor(current);
+          const formatted = display >= 1000 ? display.toLocaleString('es-PE') : display;
+          el.textContent = prefix + formatted + suffix;
+        }, 16);
+        statsObserver.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  statsNums.forEach(el => statsObserver.observe(el));
+}
+
 async function cargarOfertasWeb() {
   try {
     const res = await fetch('/api/ofertas');
     const ofertas = await res.json();
-    
-    if(ofertas.length === 0) {
+
+    if (ofertas.length === 0) {
       ofertasTrack.innerHTML = '<p style="color:var(--silver);padding:20px;">No hay ofertas disponibles en este momento.</p>';
       return;
     }
-    
-    ofertasTrack.innerHTML = '';
-    ofertasNav.innerHTML = '';
-    
-    ofertas.forEach(o => {
+
+    function buildCard(o) {
       const card = document.createElement('div');
       card.className = 'oferta-card';
-      const imgHtml = o.imagen.length > 5 ? `<img src="${o.imagen}" width="100%" height="100%" style="object-fit:cover;">` : o.imagen;
+      const imgHtml = o.imagen.length > 5
+        ? `<img src="${o.imagen}" width="100%" height="100%" style="object-fit:cover;">`
+        : o.imagen;
       card.innerHTML = `
         ${o.badge ? '<div class="oferta-badge">' + o.badge + '</div>' : ''}
         <div class="oferta-img">${imgHtml}</div>
@@ -43,20 +87,35 @@ async function cargarOfertasWeb() {
           <a class="oferta-cta" href="${crearWhatsAppUrl('la oferta ' + o.titulo)}" target="_blank" rel="noopener">Reservar ahora</a>
         </div>
       `;
-      ofertasTrack.appendChild(card);
-    });
-    
-    // Aplicar clase para animación continua CSS
-    ofertasTrack.classList.add('continuous-marquee');
-    
-  } catch(err) {
-    console.error("Error cargando ofertas:", err);
+      return card;
+    }
+
+    ofertasTrack.innerHTML = '';
+    // Cargar cards + clones para bucle infinito
+    ofertas.forEach(o => ofertasTrack.appendChild(buildCard(o)));
+    ofertas.forEach(o => ofertasTrack.appendChild(buildCard(o)));
+
+    ofertasContainer = ofertasTrack.parentElement;
+
+    // Pausar en hover / touch
+    ofertasContainer.addEventListener('mouseenter', () => { isOfertasPaused = true; });
+    ofertasContainer.addEventListener('mouseleave', () => { isOfertasPaused = false; });
+    ofertasContainer.addEventListener('touchstart', () => { isOfertasPaused = true; }, { passive: true });
+    ofertasContainer.addEventListener('touchend', () => {
+      setTimeout(() => { isOfertasPaused = false; }, 2500);
+    }, { passive: true });
+
+    iniciarScrollOfertas();
+
+  } catch (err) {
+    console.error('Error cargando ofertas:', err);
   }
 }
 
 document.addEventListener('DOMContentLoaded', cargarOfertasWeb);
 
 document.addEventListener('DOMContentLoaded', function() {
+  // Botones productos → WhatsApp
   document.querySelectorAll('.producto-card .add-btn').forEach(function(btn) {
     const card = btn.closest('.producto-card');
     const producto = card ? card.querySelector('h4') : null;
@@ -76,13 +135,25 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   });
 
-  document.querySelectorAll('button.nav-cta').forEach(function(btn) {
-    btn.removeAttribute('onclick');
-    btn.addEventListener('click', function() {
-      abrirWhatsAppConsulta('reservar una cita');
+  // Flechas del carousel de ofertas
+  const prevBtn = document.getElementById('ofertasPrev');
+  const nextBtn = document.getElementById('ofertasNext');
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      isOfertasPaused = true;
+      if (ofertasContainer) ofertasContainer.scrollBy({ left: -360, behavior: 'smooth' });
+      setTimeout(() => { isOfertasPaused = false; }, 1200);
     });
-  });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      isOfertasPaused = true;
+      if (ofertasContainer) ofertasContainer.scrollBy({ left: 360, behavior: 'smooth' });
+      setTimeout(() => { isOfertasPaused = false; }, 1200);
+    });
+  }
 });
+
 
 // ====== SCROLL REVEAL ======
 const revealElements = document.querySelectorAll('.reveal');
@@ -91,23 +162,6 @@ const revealObs = new IntersectionObserver((entries)=>{
 },{threshold:.12});
 revealElements.forEach(r=>revealObs.observe(r));
 
-// ====== NAV MOBILE ======
-function toggleMenu(){
-  const links = document.querySelector('.nav-links');
-  const navContainer = links.parentElement;
-  const adminLink = navContainer.querySelector('.nav-admin');
-  const cta = navContainer.querySelector('.nav-cta');
-  
-  if(links.style.display==='flex'){
-    links.style.display='none';
-    if(adminLink) adminLink.style.display='none';
-    cta.style.display='none';
-  } else {
-    links.style.cssText='display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:#0A0A0A;padding:20px;gap:16px;border-bottom:1px solid rgba(255,255,255,.1)';
-    if(adminLink) adminLink.style.cssText='display:block;margin:0 24px 10px;text-align:center';
-    cta.style.cssText='display:block;margin:0 24px 20px;text-align:center';
-  }
-}
 
 // ====== SMOOTH ACTIVE NAV ======
 const allSections = document.querySelectorAll('section[id], div[id="stats"]');
@@ -237,7 +291,16 @@ async function enviarFormulario(e) {
       body: JSON.stringify(data)
     });
     if (res.ok) {
-      btn.textContent = 'Cita reservada con exito!';
+      // Abrir WhatsApp con los datos pre-llenados para confirmar la cita
+      var mensajeWA = `Hola Factoría Ronald, deseo reservar una cita:\n\n` +
+        `👤 Nombre: ${data.nombre}\n` +
+        `📱 WhatsApp: ${data.telefono}\n` +
+        `🔧 Servicio: ${data.servicio}\n` +
+        `🚗 Vehículo: ${data.vehiculo}` +
+        (data.mensaje ? `\n\n💬 ${data.mensaje}` : '');
+      window.open(`https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensajeWA)}`, '_blank', 'noopener');
+
+      btn.textContent = '✓ ¡Solicitud enviada!';
       btn.style.background = '#1E7E4A';
       document.getElementById('nombre').value = '';
       document.getElementById('telefono').value = '';
@@ -245,7 +308,7 @@ async function enviarFormulario(e) {
       document.getElementById('vehiculo').value = '';
       document.getElementById('mensaje').value = '';
       setTimeout(function() {
-        btn.textContent = 'Enviar solicitud de cita';
+        btn.textContent = 'Enviar solicitud de cita →';
         btn.style.background = '';
         btn.disabled = false;
         btn.style.opacity = '1';
@@ -254,17 +317,26 @@ async function enviarFormulario(e) {
       btn.textContent = 'Error al guardar';
       btn.style.background = '#B01B16';
       setTimeout(function() {
-        btn.textContent = 'Enviar solicitud de cita';
+        btn.textContent = 'Enviar solicitud de cita →';
         btn.style.background = '';
         btn.disabled = false;
         btn.style.opacity = '1';
       }, 2500);
     }
   } catch (error) {
-    btn.textContent = 'Sin conexion al servidor';
-    btn.style.background = '#B01B16';
+    // Si falla el API (ej. sin servidor), abrir WhatsApp directamente como fallback
+    var mensajeWA = `Hola Factoría Ronald, deseo reservar una cita:\n\n` +
+      `👤 Nombre: ${data.nombre}\n` +
+      `📱 WhatsApp: ${data.telefono}\n` +
+      `🔧 Servicio: ${data.servicio}\n` +
+      `🚗 Vehículo: ${data.vehiculo}` +
+      (data.mensaje ? `\n\n💬 ${data.mensaje}` : '');
+    window.open(`https://wa.me/${whatsappNumero}?text=${encodeURIComponent(mensajeWA)}`, '_blank', 'noopener');
+
+    btn.textContent = '✓ Abriendo WhatsApp...';
+    btn.style.background = '#1E7E4A';
     setTimeout(function() {
-      btn.textContent = 'Enviar solicitud de cita';
+      btn.textContent = 'Enviar solicitud de cita →';
       btn.style.background = '';
       btn.disabled = false;
       btn.style.opacity = '1';
