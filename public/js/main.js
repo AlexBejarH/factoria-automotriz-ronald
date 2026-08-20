@@ -656,6 +656,9 @@ function startHeroScroll() {
   }, 20); // Fluidez (velocidad 100px por seg)
 }
 
+const HERO_MOBILE_BREAKPOINT = 768;
+let heroAutoAdvanceInterval;
+
 if (heroContainer) {
   // Clonar slides dinámicamente para el bucle
   const originalSlides = Array.from(heroContainer.children);
@@ -664,14 +667,20 @@ if (heroContainer) {
     heroContainer.appendChild(clone);
   });
 
-  startHeroScroll();
-  
-  // Pausa/Reanuda la cinta solo cuando el usuario hace clic (tap)
+  if (window.innerWidth <= HERO_MOBILE_BREAKPOINT) {
+    // En móvil el ticker continuo deja ver dos títulos gigantes cortados a la vez.
+    // En su lugar avanzamos un slide completo cada pocos segundos y lo dejamos en reposo.
+    heroAutoAdvanceInterval = setInterval(() => {
+      if (!isHeroPaused) scrollHero(1);
+    }, 5000);
+  } else {
+    startHeroScroll();
+  }
+
+  // Pausa/Reanuda solo cuando el usuario hace clic/tap (no en las flechas)
   heroContainer.addEventListener('click', (e) => {
-    // Si el clic fue en una flecha, no hacemos toggle aquí, ya lo maneja scrollHero
     if (e.target.classList.contains('hero-arrow')) return;
-    
-    isHeroPaused = !isHeroPaused; // Alterna entre pausa y movimiento
+    isHeroPaused = !isHeroPaused;
   });
 }
 
