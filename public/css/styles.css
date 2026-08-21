@@ -1363,3 +1363,33 @@ footer{background:var(--charcoal);border-top:1px solid rgba(255,255,255,.06);pad
     gap: 20px;
   }
 }
+
+/* MÓVIL: reducir aire vertical entre secciones (100px arriba+abajo se sentía como
+   un hueco negro enorme en pantallas chicas) y hacer el hero utilizable con touch */
+@media (max-width: 768px) {
+  section {
+    padding: 56px 20px;
+  }
+
+  .hero {
+    height: calc(100vh - 140px);
+    min-height: 560px;
+  }
+
+  /* El JS pausa el ticker continuo en móvil y avanza slide a slide;
+     el snap hace que un swipe manual también quede alineado en un slide completo. */
+  .continuous-hero {
+    scroll-snap-type: x mandatory;
+  }
+  .continuous-hero .slide {
+    scroll-snap-align: start;
+  }
+
+  .slide-title {
+    font-size: clamp(36px, 10vw, 56px);
+  }
+  .slide-content {
+    /* deja espacio libre a los lados para que el texto no quede bajo las flechas */
+    padding: 0 58px;
+  }
+}
